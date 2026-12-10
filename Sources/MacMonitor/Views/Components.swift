@@ -136,6 +136,25 @@ enum Format {
         abs(w) >= 10 ? String(format: "%.0f W", w) : String(format: "%.1f W", w)
     }
 
+    /// 菜单栏数值: 无单位, 如 `12` / `52`
+    static func barNumber(_ v: Double) -> String {
+        "\(Int(v.rounded()))"
+    }
+
+    /// 菜单栏功率: 无单位, 如 `10` / `9.5`
+    static func barWatts(_ w: Double) -> String {
+        abs(w) >= 10 ? String(format: "%.0f", w) : String(format: "%.1f", w)
+    }
+
+    /// 菜单栏转速: 以千为单位向下取一位小数, 如 `1k` / `0.9k`
+    static func barRPM(_ rpm: Double) -> String {
+        let tenths = Int(rpm / 100) // 999 → 9, 1000 → 10
+        if tenths % 10 == 0 {
+            return "\(tenths / 10)k"
+        }
+        return "\(tenths / 10).\(tenths % 10)k"
+    }
+
     static func temp(_ t: Double) -> String {
         "\(Int(t.rounded()))°"
     }

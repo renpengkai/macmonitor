@@ -61,20 +61,20 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         let defaults = UserDefaults.standard
         var items: [(symbol: String, text: String)] = []
         if defaults.bool(forKey: Settings.barCPU) {
-            items.append(("cpu", Format.percent(snap.cpu.total)))
+            items.append(("cpu", Format.barNumber(snap.cpu.total * 100)))
         }
         if defaults.bool(forKey: Settings.barMemory) {
-            items.append(("memorychip", Format.percent(snap.memory.usage)))
+            items.append(("memorychip", Format.barNumber(snap.memory.usage * 100)))
         }
         if defaults.bool(forKey: Settings.barTemp), let cpu = snap.temps.first(where: { $0.name == "CPU" }) {
-            items.append(("thermometer.medium", Format.temp(cpu.average)))
+            items.append(("thermometer.medium", Format.barNumber(cpu.average)))
         }
         if defaults.bool(forKey: Settings.barPower),
            let watts = snap.power.system ?? snap.power.battery.map({ abs($0) }) {
-            items.append(("bolt.fill", Format.watts(watts)))
+            items.append(("bolt.fill", Format.barWatts(watts)))
         }
         if defaults.bool(forKey: Settings.barFan), let fan = snap.fans.first {
-            items.append(("fan", "\(Int(fan.current.rounded()))"))
+            items.append(("fan", Format.barRPM(fan.current)))
         }
         statusItem.button?.image = StatusImage.render(items)
     }
@@ -84,7 +84,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 enum StatusImage {
 
     static func render(_ items: [(symbol: String, text: String)]) -> NSImage {
-        let config = NSImage.SymbolConfiguration(pointSize: 12, weight: .medium)
+        let config = NSImage.SymbolConfiguration(pointSize: 10, weight: .regular)
         guard !items.isEmpty else {
             let icon = NSImage(systemSymbolName: "gauge.medium", accessibilityDescription: "MacMonitor")?
                 .withSymbolConfiguration(config) ?? NSImage()
@@ -93,16 +93,16 @@ enum StatusImage {
         }
 
         let attrs: [NSAttributedString.Key: Any] = [
-            .font: NSFont.monospacedDigitSystemFont(ofSize: 12, weight: .medium),
+            .font: NSFont.monospacedDigitSystemFont(ofSize: 11, weight: .medium),
             .foregroundColor: NSColor.black,
         ]
         let parts = items.map { item in
             (icon: NSImage(systemSymbolName: item.symbol, accessibilityDescription: nil)?.withSymbolConfiguration(config),
              text: NSAttributedString(string: item.text, attributes: attrs))
         }
-        let height: CGFloat = 18
-        let iconGap: CGFloat = 2
-        let itemGap: CGFloat = 8
+        let height: CGFloat = 16
+        let iconGap: CGFloat = 1
+        let itemGap: CGFloat = 3
         var width: CGFloat = 0
         for (i, part) in parts.enumerated() {
             if i > 0 { width += itemGap }
